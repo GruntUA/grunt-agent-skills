@@ -38,17 +38,33 @@ ls apps/ sites/
 
 ## Крок 2: Scaffold нового додатку
 
-```bash
-grunt app create <name>
-```
-
-Приклад:
+Лише командою, з прапорцями на кожне питання (без терміналу або з `--yes`
+команда нічого не питає, а для пропущеного бере типові значення):
 
 ```bash
-grunt app create my_crm
+grunt app create my_crm \
+  --title "CRM" \
+  --description "Клієнти й угоди" \
+  --icon handshake \
+  --depends-on letter,hrm \
+  --required-grunt ">=0.27"
 ```
 
-Команда інтерактивна (запитає title, автора, email, назву модуля, git) і створить `apps/my_crm/`:
+| Прапорець | Типово |
+|---|---|
+| `--title` | з назви (`my_crm` → `My Crm`) |
+| `--description` | `<title> — Grunt app` |
+| `--author`, `--email` | `git config user.name` / `user.email` (немає → помилка) |
+| `--icon` | `package` (назва Lucide) |
+| `--module` | назва додатка |
+| `--depends-on` | порожньо; повторюваний або через кому |
+| `--required-grunt` | `>=<мажор.мінор ядра>`; `''` — будь-яка версія. Залежиш від невипущеного ядра (develop `0.26.1.devN`) → `>=0.26.1.dev0`, після випуску ядра — справжня версія |
+| `--no-git`, `--dest`, `--yes` | git init з першим комітом; `apps/`; питати те, чого нема в прапорцях |
+
+**Не відповідай на питання через `printf`/stdin.** Чого команда не вміє — це
+прогалина CLI: виправ ядро, а не допиши файли руками.
+
+Команда створить `apps/my_crm/`:
 
 ```
 apps/my_crm/
@@ -56,6 +72,7 @@ apps/my_crm/
 ├── install.py
 ├── README.md
 ├── .gitignore
+├── tests/conftest.py     ← make_app_fixtures (grunt.testkit)
 └── my_crm/               ← Python-пакет модуля (== назва модуля, типово == name)
     ├── __init__.py
     ├── hooks.py          ← doc_events, scheduler_events, …

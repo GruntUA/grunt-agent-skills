@@ -27,7 +27,7 @@ grunt worker                   # воркер фонових задач (TaskIQ)
 ## Управління додатками
 
 ```bash
-grunt app create <name>        # scaffold нового додатку в apps/ (інтерактивно)
+grunt app create <name> [--title --description --author --email --icon --module --depends-on --required-grunt --yes]  # scaffold в apps/; без терміналу нічого не питає
 grunt app install <name>       # встановити додаток на сайт (DocTypes, fixtures, workspace)
 grunt app uninstall <name>     # видалити додаток із сайту та очистити його дані
 grunt app remove <name>        # прибрати додаток з bench: pip-пакет + apps/<name> → archive/apps/ (спершу uninstall на сайтах)
