@@ -89,6 +89,22 @@ apps/my_crm/
 grunt app install <name>     # реєструє додаток на сайті, вантажить DocTypes/fixtures
 ```
 
+### Решта каркаса — теж командами
+
+```bash
+grunt doctype scaffold Deal --app my_crm --field "title:Data:Назва" --field "amount:Currency"
+grunt doctype scaffold CrmSettings --app my_crm --singleton --label "Налаштування CRM" \
+  --field "enabled:Check:Увімкнено"          # налаштування (singleton, без поля name)
+grunt app add api --app my_crm               # my_crm/api.py — @whitelist()-методи
+grunt app add frontend --app my_crm          # tsconfig.json для desk/ (замість jsconfig.json)
+grunt app add file-source scanner --app my_crm --label "Зі сканера" --icon scan-line --wide
+                                             # file_sources/scanner.ts + desk/ScannerDialog.vue
+```
+
+`--field` — `NAME:TYPE[:LABEL]` (тип перевіряється); options/default/description —
+далі в JSON або в Конструкторі. Без `--force` команди нічого не перезаписують.
+Нової частини каркаса, якої немає серед команд, руками не пиши — це прогалина CLI.
+
 ### Маніфест — pyproject.toml
 
 Окремого app.json немає. Назва, опис, автори — стандартний `[project]`; решта — `[tool.grunt]` (його наявність і робить теку додатком):
