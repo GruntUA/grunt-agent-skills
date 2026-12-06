@@ -46,6 +46,7 @@ Skill активується, коли задача стосується:
 | База даних: `grunt.db.*` | [database.md](./references/database.md) |
 | Дозволи: RBAC, ролі | [permissions.md](./references/permissions.md) |
 | Фонові задачі: TaskIQ | [background-tasks.md](./references/background-tasks.md) |
+| Інтеграції: `field_sources`, `grunt.sync_values`, пропозиції змін | [integrations.md](./references/integrations.md) |
 | Frontend: Vue 3 + grunt-ui | [frontend.md](./references/frontend.md) |
 | CLI команди | [grunt-cli.md](./references/grunt-cli.md) |
 | Логування: structlog, BackgroundTaskLog, ActivityLog | [logging.md](./references/logging.md) |

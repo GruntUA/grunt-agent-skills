@@ -71,6 +71,7 @@ grunt-agent-skills/
     ├── database.md         ← grunt.db.*, фільтри, запити
     ├── permissions.md      ← RBAC, ролі, grunt.get_user()
     ├── background-tasks.md ← TaskIQ, @retryable_task, розклад
+    ├── integrations.md     ← field_sources, grunt.sync_values, пропозиції змін
     ├── frontend.md         ← Vue 3 + grunt-ui + composables
     ├── grunt-cli.md        ← всі CLI команди
     └── testing.md          ← pytest, vitest, Playwright
