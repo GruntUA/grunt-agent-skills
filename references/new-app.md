@@ -95,7 +95,7 @@ grunt app install <name>     # реєструє додаток на сайті, 
 grunt doctype scaffold Deal --app my_crm --field "title:Data:Назва" --field "amount:Currency"
 grunt doctype scaffold CrmSettings --app my_crm --singleton --label "Налаштування CRM" \
   --field "enabled:Check:Увімкнено"          # налаштування (singleton, без поля name)
-grunt app add api --app my_crm               # my_crm/api.py — @whitelist()-методи
+grunt app add api --app my_crm               # my_crm/api.py — @whitelist(method=...)-методи
 grunt app add frontend --app my_crm          # tsconfig.json для desk/ (замість jsconfig.json)
 grunt app add file-source scanner --app my_crm --label "Зі сканера" --icon scan-line --wide
                                              # file_sources/scanner.ts + desk/ScannerDialog.vue

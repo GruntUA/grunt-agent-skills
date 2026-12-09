@@ -246,11 +246,43 @@ DELETE /api/v1/docs/{doctype}/{id}        → видалити документ 
 
 Працює "з коробки" для будь-якого зареєстрованого DocType — не пиши власний CRUD-роутер.
 
-**2. RPC `/api/v1/method/{dotted.path}`** — усе інше: будь-яка дія, що не є одним із 5 verbs вище (коментарі, bookmark, версії, дерево, workflow-переходи, link-search, bulk-операції, експорт/друк, крос-доктайп пошук, звіти тощо). `dotted.path` — це Python import-path до функції, або `module.Class.method` для staticmethod/classmethod (диспетчер підтримує обидва). Диспетчер підтримує лише GET/POST — колишні PATCH/DELETE-дії стають POST-викликами RPC.
+**2. RPC `/api/v1/method/{dotted.path}`** — усе інше: будь-яка дія, що не є одним із 5 verbs вище (коментарі, bookmark, версії, дерево, workflow-переходи, link-search, bulk-операції, експорт/друк, крос-доктайп пошук, звіти тощо). `dotted.path` — це Python import-path до функції, або `module.Class.method` для staticmethod/classmethod (диспетчер підтримує обидва). Кожен метод сам оголошує своє HTTP-дієслово — див. «Дієслово методу» нижче.
 
 **Ніколи не вигадуй дієслово-екшен у шляху `/docs/{doctype}/щось`** (`bulk-delete`, `tree/move/{id}` тощо) — це завжди RPC whitelisted-метод, не REST-роут.
 
 **Дженерик (крос-доктайп) операції над документом** — не прив'язані до одного конкретного DocType — whitelisted-функції в `grunt.api.v1.document` (модуль на ділянку: `tree`, `links`, `export`, `history`, `collaboration`, `workflow`, `meta`): `grunt.api.v1.document.tree.get_tree`, `grunt.api.v1.document.links.link_search`, `grunt.api.v1.document.export.print` тощо. Клас `Document` HTTP-методів не має — шар документа не імпортує сервісів, якими ці операції користуються. Операція, специфічна для ОДНОГО DocType (напр. запуск збереженого `Report`) — у контролері ЦЬОГО доктайпу: `grunt.reports.doctypes.Report.report.run`, за тим самим патерном що й `grunt.activity.doctypes.ActivityLog.activity_log.list_activity`.
+
+### Дієслово методу
+
+`method=` у `@grunt.whitelist` обов'язковий: одна функція — одне дієслово. Інше дієслово → `405` із заголовком `Allow`.
+
+```python
+@grunt.whitelist(method="GET")
+async def order_total(order_id: str) -> float: ...
+
+@grunt.whitelist(method="POST", perm="crm.manage_orders")
+async def approve_order(order_id: str) -> Order: ...
+
+@grunt.whitelist(method="DELETE")
+async def remove_bookmark(name: str) -> None: ...
+```
+
+| Дієслово | Коли | Аргументи |
+|---|---|---|
+| `GET` | лише читає, нічого видимого користувачу не змінює (лог, кеш, ліниво створене значення за замовчуванням — не рахуються) | query string |
+| `POST` | створює, запускає дію, надсилає, імпортує | JSON-тіло |
+| `PUT` | замінює цілий запис, який клієнт уже має | JSON-тіло |
+| `DELETE` | видаляє | query string |
+
+- Читання з довгими (документ, скрипт, дерево фільтрів) або секретними (паролі, токени) аргументами лишається `POST`: query потрапляє в логи й має ліміт довжини.
+- Список/об'єкт у `GET`/`DELETE` — JSON-текстом у query, диспетчер його розбирає. `HEAD` = `GET`.
+- **Не розгалужуй тіло за дієсловом** — читання й запис = дві функції (`get_settings` / `save_settings`).
+- `session_cookie=True` — лише з `method="GET"`.
+- Кортеж `method=("GET", "POST")` — тільки для URL, який тримає хтось інший (посилання в уже надісланих листах, one-click unsubscribe). Перше дієслово — те, яке шле клієнт.
+- **Server Script** типу *API*: поле **HTTP Method** (за замовчуванням `POST`); файл скрипта — рядок-заголовок `# HTTP Method: GET`.
+- Наявний додаток: `grunt codemod http-methods --app my_app [--dry-run]` ставить `method="POST"` усім `@whitelist` без нього; `--candidates` показує `get_*`/`list_*`…, які варто перевести на `GET`.
+
+**Виклик з клієнта — `call`.** Desk і фронтенд додатка: `import { call, ApiError } from '@/core/api/call'` (у застосунку — саме `/call`: індекс `@/core/api` тягне стори, і специ desk/ падають у jsdom); `await call('my_app.api.order_total', { order_id })` — сам бере дієслово з реєстру, кладе аргументи в query або тіло, повертає розгорнутий результат, помилку кидає як `ApiError` (`status`, `code`, `message`). Не пиши `client.post('/api/v1/method/...')` руками — сире `client` лише для завантаження файлів (multipart), посилань на скачування й запитів до входу. У клієнтських скриптах те саме — `grunt.call(name, args)` (об'єктної форми `{method, args}` більше нема).
 
 **Не дублюй контекст модуля в імені функції**, але не йди в іншу крайність — голе `get`/`move`/`search` занадто загальне: `tree.get_tree`/`tree.move_tree_node`, `links.link_search`, `workflow.apply_workflow_transition`. Прибирай слово лише коли нічого не втрачається: `history.get_versions`/`get_activity_log`/`get_timeline`, `collaboration.get_comments`/`add_comment`, `meta.get_backlinks`.
 
@@ -271,7 +303,7 @@ DELETE /api/v1/docs/{doctype}/{id}        → видалити документ 
 
 Завжди через `ok()`/`ok_list()`/`error_body()` (`grunt/api/v1/schemas/response.py`) — `{"success": true, "data": ...}` / `{"success": false, "error": {...}}`. Диспетчер `/api/v1/method/...` сам обгортає результат whitelisted-функції — сама функція повертає сирі дані, без `ok(...)`. Виняток — бінарні/стрімінгові відповіді (export/print): повертаються сирим `Response`/`StreamingResponse`, диспетчер форвардить їх без обгортки.
 
-**Типи для `grunt.call`.** `grunt app types` генерує з whitelisted-методів (шлях, параметри, анотація повернення) `methods.generated.d.ts` — інтерфейс `GruntMethods`: у клієнтських скриптах автодоповнення імені, перевірка аргументів, тип результату. Ядро: `frontend/src/core/scripting/methods.generated.d.ts` (тест `tests/test_typegen.py` падає, якщо застарів), додаток: `<app>/<module>/methods.generated.d.ts`. Точність = точність анотації: повертай `TypedDict`/dataclass/pydantic замість `dict[str, Any]`, щоб результат мав поля.
+**Типи й реєстр для `call`.** `grunt app types` генерує з whitelisted-методів (шлях, дієслово, параметри, анотація повернення) два файли: `methods.generated.d.ts` — інтерфейс `GruntMethods` (автодоповнення імені, перевірка аргументів, тип результату) і `methods.generated.json` — дієслова, які `call` читає під час роботи. Ядро: `frontend/src/core/scripting/` (тест `tests/test_typegen.py` падає, якщо застаріли), додаток: `<app>/<module>/`. Запускай після кожної зміни методу; метод, якого нема в реєстрі (Server Script, незгенерований додаток), `call` шле `POST` і після `405` один раз повторює з дієсловом з `Allow`. Точність = точність анотації: повертай `TypedDict`/dataclass/pydantic замість `dict[str, Any]`, щоб результат мав поля.
 
 **Контролер у відповіді.** Whitelisted-метод може повернути контролер (`-> Employee`, також усередині dict/list) — диспетчер віддає `doc.as_dict()` (поля DocType + `doctype`, `name`, `owner`, `created_at`, `modified_at`, `modified_by`), а `grunt app types` будує TS-інтерфейс з анотацій `sync-types`. Приховані правами поля `get_doc` уже вирізав; контролер з `system_context` піде як є — відповідальність методу. Параметр з типом контролера (`user: User | None = None`) — лише для Python-викликів: через HTTP диспетчер відповідає 422, у типах його нема.
 
