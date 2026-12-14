@@ -233,7 +233,7 @@ Select-поле статусу показується кольоровим бе�
 ```
 
 Старі булеві ключі (`"read": true`) — помилка валідації. Дії, `match`, `hidden_fields`,
-`readonly_fields` → [permissions.md](./permissions.md)
+`readonly_fields`, `editable_fields` → [permissions.md](./permissions.md)
 
 ---
 
