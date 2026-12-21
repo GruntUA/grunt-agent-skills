@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/GruntUA/Grunt/master/public/favicon.svg" alt="Ґрунт" width="64">
+
 # grunt-agent-skills
 
 Agent skill для розробки повноцінних додатків на базі [Ґрунт](https://github.com/GruntUA/Grunt) — metadata-driven framework (Python/FastAPI/Vue 3).
