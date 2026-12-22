@@ -87,6 +87,23 @@ doc_events = {
 | `"after_delete"` | Після видалення |
 | `"after_read"` | Після читання документа |
 | `"on_transition"` | Після переходу стану у workflow |
+| `"after_pdf"` | Після рендеру PDF документа (друк, лист з PDF, PDF у сповіщенні) — **змінює** результат, див. нижче |
+
+### `after_pdf` — обробка PDF документа
+
+Хук отримує готовий PDF і повертає новий: підпис, водяний знак, приєднані вкладення. Спрацьовує скрізь, де ядро друкує документ (`grunt.print.pdf.document_pdf`): кнопка «Друк → PDF», лист з «Прикріпити друк», PDF у сповіщенні.
+
+```python
+from grunt.hooks import on_doc
+
+@on_doc("SalesInvoice", "after_pdf")
+async def sign(pdf: bytes, doc: dict, print_format: str | None, **kwargs) -> bytes:
+    return await add_signature(pdf, doc)  # None — PDF лишається як був
+```
+
+- Параметри: `pdf` (bytes), `doctype`, `doc`, `print_format` (`None` — типовий формат), `event`.
+- Порядок як в інших подіях: `@on("after_pdf")` → `@on_doc("*", …)` → `@on_doc("<DocType>", …)`, у межах — за `priority`; кожен хук отримує результат попереднього.
+- **Fail-closed**: виняток у хуку зриває друк (сповіщення піде без PDF) — непідписаний PDF не вийде як підписаний. Повернути треба `bytes` або `None`.
 
 ---
 
