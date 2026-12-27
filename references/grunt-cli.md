@@ -59,6 +59,8 @@ grunt db trim-tables           # прибрати колонки, яких не�
 ```bash
 grunt doctype list             # список усіх зареєстрованих DocType
 grunt doctype scaffold <Name>  # створити новий DocType із шаблонів
+grunt doctype scaffold <Name> --child             # дочірній DocType (рядки поля Table)
+grunt doctype scaffold <Name> --module m --create-module  # новий модуль-пакет m/ з doctypes/
 grunt doctype sync <Name>      # перечитати JSON з диску та оновити БД
 grunt doctype sync-types <Name># оновити auto-generated типи в контролері з JSON
 ```
