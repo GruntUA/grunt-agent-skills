@@ -99,7 +99,8 @@ async def subscribe(email: str, request: Request | None = None) -> None:
 - Токен береться із заголовка `X-Captcha-Token`; помилку не лови — клієнт отримає її код.
 - Виклик із коду (`request is None`) проходить без перевірки.
 - Що показати браузеру: `GET /api/v1/method/grunt.captcha.api.get_widget?place=subscription`
-  → `null` або `{module, options, required, …}`.
+  → у `data` звичайного конверта `null` (питати не треба) або
+  `{module, options, required, …}`.
 
 | Код | HTTP | Значення |
 |-----|------|----------|
