@@ -8,7 +8,7 @@
 apps/<app>/<module>/hooks.py
 ```
 
-Ґрунт знаходить кожен `*/hooks.py` встановленого застосунку і читає з нього відомі імена (`doc_events`, `scheduler_events`, `io_exporters`, `doc_actions`, …) через реєстр консюмерів (`grunt.apps.consumers.HOOK_CONSUMERS`). Декоратори `@on` / `@on_doc` спрацьовують у момент імпорту цього модуля.
+Ґрунт знаходить кожен `*/hooks.py` встановленого застосунку і читає з нього відомі імена (`doc_events`, `scheduler_events`, `io_exporters`, `doc_actions`, `captcha_places` ([captcha.md](captcha.md)), …) через реєстр консюмерів (`grunt.apps.consumers.HOOK_CONSUMERS`). Декоратори `@on` / `@on_doc` спрацьовують у момент імпорту цього модуля.
 
 ---
 
@@ -85,7 +85,7 @@ doc_events = {
 | `"after_save"` | Після успішного оновлення |
 | `"before_delete"` | До видалення |
 | `"after_delete"` | Після видалення |
-| `"after_read"` | Після читання документа |
+| `"after_read"` | Після читання документа і над відповіддю `new_doc` / `save_doc` (копія: у БД не йде) — тут маскують секрети |
 | `"on_transition"` | Після переходу стану у workflow |
 | `"after_pdf"` | Після рендеру PDF документа (друк, лист з PDF, PDF у сповіщенні) — **змінює** результат, див. нижче |
 

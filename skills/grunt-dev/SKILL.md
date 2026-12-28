@@ -47,6 +47,7 @@ Skill активується, коли задача стосується:
 | Дозволи: RBAC, ролі | [permissions.md](../../references/permissions.md) |
 | Фонові задачі: TaskIQ | [background-tasks.md](../../references/background-tasks.md) |
 | Інтеграції: `field_sources`, `grunt.sync_values`, пропозиції змін | [integrations.md](../../references/integrations.md) |
+| CAPTCHA: своє місце, свій провайдер | [captcha.md](../../references/captcha.md) |
 | Frontend: Vue 3 + grunt-ui | [frontend.md](../../references/frontend.md) |
 | CLI команди | [grunt-cli.md](../../references/grunt-cli.md) |
 | Логування: structlog, BackgroundTaskLog, ActivityLog | [logging.md](../../references/logging.md) |
